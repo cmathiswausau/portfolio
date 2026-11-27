@@ -11,6 +11,131 @@ With Python installed, start a local web server with
 Open `http://127.0.0.1:8000/`. Use localhost or HTTPS for geolocation and token
 generation. Opening pages directly from disk prevents the same-origin JSON fetch.
 
+## Sprint C2: Progressive Web App
+
+The portfolio can be installed as an app and viewed offline after one successful
+online visit. `site/Fall2026/` contains separate coursework. It is excluded from
+the portfolio's offline cache and submission ZIP.
+
+### Manifest and installation
+
+`site/manifest.webmanifest` defines the app's name, ID, start URL, scope,
+standalone display, and colors. The 192px and 512px PNG icons use a white CM
+monogram on the portfolio's blue background. The 512px icon has space around the
+letters for maskable cropping. A separate 180px Apple touch icon supports iOS.
+All five pages link to the manifest and load `pwa.js` as a module.
+
+Open the hosted site over HTTPS and wait for **Portfolio saved for offline
+viewing**. Use **Install portfolio** when the browser offers it, or use the
+browser's install menu. On iPhone or iPad, open the site in Safari and use
+**Share > Add to Home Screen**. Installation prompts vary by browser; the site
+also works in a regular browser tab.
+
+### Service worker and offline decisions
+
+- `site/sw.js` precaches 30 URLs: the site root, five portfolio pages, an offline
+  fallback, styles, scripts, project JSON, images, manifest, and icons. This saves
+  pages that the visitor has not opened yet.
+- A cache-first strategy serves a complete, versioned snapshot. This avoids a
+  network wait during offline navigation and keeps the pages and their assets
+  together. The initial download is about 5.6 MB, mostly existing portfolio
+  images; later visits reuse the saved files.
+- Installation succeeds only when every listed resource downloads successfully.
+  If an update cannot download all its resources, the previous worker remains
+  available. The page reports readiness only after a worker is active.
+- Updates follow the browser's normal waiting lifecycle. A new worker waits until
+  all portfolio tabs and app windows close. The status message explains when an
+  update is ready. The worker does not force a reload while someone fills out a
+  form. Activation removes older caches with this portfolio's prefix and leaves
+  unrelated caches alone.
+- Only allowlisted portfolio resources are cached. Non-GET requests, external
+  origins, and `Fall2026` requests pass through without portfolio caching.
+  Query strings on known portfolio pages resolve to the same saved page.
+- An uncached portfolio navigation that fails because of a lost connection shows
+  `offline.html`, with links back to the five saved pages. Missing online pages
+  still receive the server's normal response. External websites have their own
+  offline behavior.
+
+The browser may evict stored data, and clearing site data removes the offline
+copy. A first visit needs an internet connection. HTTPS is required in production;
+localhost is permitted for development. The site remains usable online if the
+browser does not support service workers or blocks storage.
+
+### Device capability
+
+The Contact page retains the optional **Check distance to Wausau** geolocation
+feature from C1. It requests location only after a click and the browser's
+permission prompt. The calculation runs locally; coordinates are not saved or
+sent to a server. Denial, unavailable location, and timeout have separate messages.
+Location may require a connection even when the portfolio is saved offline.
+A camera feature would not help visitors review this portfolio, so none was added.
+
+The contact form continues to validate input locally. It does not send messages,
+and the app does not queue or store contact submissions. GitHub, LinkedIn, and
+email delivery need their normal network services.
+
+### Testing completed November 26, 2026
+
+| Environment | Results |
+| --- | --- |
+| Chrome 158 on Windows, visible browser | 49/49 automated browser checks passed. |
+| Microsoft Edge 158 on Windows, headless with a separate test profile | The same 49/49 browser checks passed. |
+| Chrome DevTools offline networking | Projects loaded all four cards and images; the status changed to the offline message. Networking was restored after testing. |
+| Chrome installability | The browser reported no installability errors and displayed the Install portfolio button. |
+| Responsive layouts | All five pages passed overflow and menu checks at simulated widths of 390, 768, and 1280 CSS pixels. The 390px Projects layout was visually inspected. |
+| Source validation | ESLint passed; HTMLHint passed for all six portfolio HTML files, including the offline fallback. |
+
+The browser suite installed the actual worker, checked all 30 cached resources
+and icon dimensions, then made uncached origin requests fail with the HTTP cache
+disabled by server headers. All five pages, project JSON, and images still loaded.
+It also checked query-string URLs, the nested offline fallback and its links,
+Fall2026 exclusion, mobile menus, and contact validation. The temporary test server
+and test harness are development tools and are not included in the deployed site.
+
+Simulated screen sizes do not replace tests on physical devices. Android Chrome,
+iPhone/iPad Safari, Firefox, actual app installation and relaunch, and a deployed
+worker update have not yet been verified for C2.
+
+### Final manual checks before submission
+
+1. Open the hosted HTTPS link on a computer and phone. Wait for the saved message.
+2. Install using the browser's option. Close the tab, then open the app from its icon.
+3. Turn on airplane mode or DevTools **Network > Offline**, and open Home,
+   Projects, both resumes, and Contact. Check images, menus, and the project cards.
+4. Reconnect. On Contact, test location permission denial and, if comfortable,
+   permission approval. Check the form's validation messages.
+5. Repeat on another browser or device. Record the device, OS, browser version,
+   date, and result here. Check text size, scrolling, contrast, and menu controls.
+6. For an update test, change a visible portfolio detail and bump `CACHE_NAME`
+   in `sw.js` before deploying. Keep an old tab open and reload to detect the
+   update. Check the update message, close all portfolio tabs and app windows,
+   then reopen online. Confirm the new detail and repeat the offline test.
+
+### Publishing and maintaining the offline copy
+
+Before deploying any change to a precached portfolio file, change the version in
+`CACHE_NAME` in `site/sw.js` (for example, `c2-v1` to `c2-v2`). Add new required
+assets to `FILES`. A version bump is necessary because pages are served from the
+saved snapshot. Registering uses `updateViaCache: "none"` to check the worker
+without relying on the HTTP cache.
+
+The existing GitHub Actions workflow uploads `site/` to Azure Storage on a push
+to `main`. The C2 submission package includes the repository README, website
+files, and tooling configuration, with `Fall2026`, Git metadata, and dependencies
+excluded. For a manual upload, upload the contents of `site/` to the Azure static
+website container. Keep the service worker at the site root, and verify
+`sw.js` is served as JavaScript and the manifest is valid JSON. Submit the
+[hosted portfolio link](https://cmathiswebsite.z14.web.core.windows.net/).
+
+To test C1's network-error recovery in DevTools, enable **Application > Service
+Workers > Bypass for network** first. Otherwise the PWA correctly serves the
+saved JSON before a blocked network request reaches the server. Disable bypass
+again before testing C2 offline behavior.
+
+References: [MDN service workers](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers),
+[MDN PWA caching](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Caching).
+
+
 ## Sprint C1
 
 - `projects.json` contains the catalog. Each project has a unique ID, title,

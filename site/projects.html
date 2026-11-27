@@ -10,10 +10,24 @@
     <link rel="stylesheet" href="main.css" />
     <script type="module" src="script.js"></script>
     <link rel="icon" href="favicon.ico" type="image/x-icon" />
+    <meta name="theme-color" content="#4f6482" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <script type="module" src="pwa.js"></script>
 </head>
 
 <body id="top">
     <div id="wrap">
+        <section class="pwa-tools" aria-label="Portfolio app">
+            <p id="pwaStatus" role="status">Offline saving starts when JavaScript is enabled.</p>
+            <button id="installPortfolio" type="button" hidden>Install portfolio</button>
+            <details>
+                <summary>Install and offline help</summary>
+                <p>Visit once while connected and wait for “Portfolio saved for offline viewing.” Then Home, Projects, both resumes, and Contact are available offline.</p>
+                <p>Use Install portfolio when offered, or your browser's install menu. On iPhone or iPad, open Safari, tap Share, then Add to Home Screen.</p>
+                <p>External websites, email delivery, and location lookup may need internet. The contact form is a local validation demo and does not send messages.</p>
+            </details>
+        </section>
         <!-- Page Header -->
         <header>
             <img src="logo.png" alt="Chris Mathis Logo" />
