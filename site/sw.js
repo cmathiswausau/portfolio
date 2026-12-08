@@ -1,13 +1,13 @@
-/* global self, caches, Request, Response */
+/* global self, caches, Request, Response, AbortController, setTimeout, clearTimeout */
 // Change this version whenever any precached portfolio file changes.
 const CACHE_PREFIX = "chris-mathis-portfolio-";
-const CACHE_NAME = CACHE_PREFIX + "c2-v1";
+const CACHE_NAME = CACHE_PREFIX + "c3-v1";
 const FILES = [
     "./", "index.html", "projects.html", "resume-network.html",
     "resume-software.html", "contact.html", "offline.html",
     "normalize.css", "main.css", "script.js", "ux.js", "pwa.js",
     "contact-form.js", "contact-location.js", "portfolio-security.js",
-    "project-cache.js", "project-gallery.js", "project-request.js", "projects.json",
+    "portfolio-share.js", "project-cache.js", "project-gallery.js", "project-request.js", "projects.json",
     "favicon.ico", "logo.png", "Chris Mathis headshot.jpg", "footer-bg.png",
     "project1.png", "project2.png", "project3.png", "manifest.webmanifest",
     "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"
@@ -51,8 +51,11 @@ self.addEventListener("fetch", (event) => {
         })());
     } else if (event.request.mode === "navigate") {
         event.respondWith((async () => {
+            // A stalled connection should reach the offline fallback within five seconds.
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 5000);
             try {
-                return await fetch(event.request);
+                return await fetch(event.request, { signal: controller.signal });
             } catch {
                 const cache = await caches.open(CACHE_NAME);
                 const fallback = await cache.match(new URL("offline.html", scope).href);
@@ -61,6 +64,8 @@ self.addEventListener("fetch", (event) => {
                 }
                 const html = (await fallback.text()).replace("<head>", `<head><base href="${scope.href}">`);
                 return new Response(html, { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } });
+            } finally {
+                clearTimeout(timeout);
             }
         })());
     }

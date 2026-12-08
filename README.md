@@ -11,7 +11,7 @@ With Python installed, start a local web server with
 Open `http://127.0.0.1:8000/`. Use localhost or HTTPS for geolocation and token
 generation. Opening pages directly from disk prevents the same-origin JSON fetch.
 
-## Sprint C2: Progressive Web App
+## Sprint C3: Progressive Web App
 
 The portfolio can be installed as an app and viewed offline after one successful
 online visit. `site/Fall2026/` contains separate coursework. It is excluded from
@@ -33,7 +33,7 @@ also works in a regular browser tab.
 
 ### Service worker and offline decisions
 
-- `site/sw.js` precaches 30 URLs: the site root, five portfolio pages, an offline
+- `site/sw.js` precaches 31 URLs: the site root, five portfolio pages, an offline
   fallback, styles, scripts, project JSON, images, manifest, and icons. This saves
   pages that the visitor has not opened yet.
 - A cache-first strategy serves a complete, versioned snapshot. This avoids a
@@ -61,6 +61,19 @@ copy. A first visit needs an internet connection. HTTPS is required in productio
 localhost is permitted for development. The site remains usable online if the
 browser does not support service workers or blocks storage.
 
+### Sprint C3 additions
+
+`portfolio-share.js` adds a Share portfolio button on all five pages. It opens
+the device's native share sheet from a click, uses the Clipboard API when sharing
+is unavailable, and shows a selectable link if clipboard permission is blocked.
+Canceling the share sheet is handled normally. Nothing is sent automatically.
+This makes it easier to share the portfolio with an employer or save its URL.
+See [MDN Web Share API](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share).
+
+The versioned worker now includes the share module. Uncached navigations use
+AbortController to reach the offline fallback after a five-second network stall.
+Cached pages still open immediately, and updates still respect open forms.
+
 ### Device capability
 
 The Contact page retains the optional **Check distance to Wausau** geolocation
@@ -73,6 +86,31 @@ A camera feature would not help visitors review this portfolio, so none was adde
 The contact form continues to validate input locally. It does not send messages,
 and the app does not queue or store contact submissions. GitHub, LinkedIn, and
 email delivery need their normal network services.
+
+### Sprint C3 verification — December 7, 2026
+
+Chrome 158 and Microsoft Edge 158 on Windows each passed 60/60 checks using the
+current source. Checks covered actual service-worker installation and control,
+all 31 cached resources, manifest identity and icon dimensions, all five pages
+and images during a simulated origin outage, four offline project cards,
+query-string navigation, nested offline fallback, Fall2026 bypass, contact
+validation, and responsive menus/overflow at 390, 768, and 1280 CSS pixels.
+These are simulated viewport widths, not physical phone tests.
+
+The stalled-network fallback appeared in about 5.8 seconds in Chrome and 5.0
+seconds in Edge. Cached navigation uses the local versioned snapshot rather
+than waiting for the network. The initial precache is still about 5.6 MB;
+large existing project images account for most of it. No new libraries or
+third-party resources were added for C3.
+
+Share API tests used simulated native-share and clipboard callbacks to verify
+the public root URL, successful handoff, cancellation, clipboard fallback, and
+selectable-link fallback. They did not send anything to a share target.
+ESLint and HTMLHint passed. The prior C2 results below are historical.
+
+Physical-phone installation, offline behavior, geolocation, native sharing,
+and perceived performance are pending the user's phone check. Android/iOS
+hardware, Safari, and Firefox have not been tested in this C3 run.
 
 ### Testing completed November 26, 2026
 
@@ -114,7 +152,7 @@ worker update have not yet been verified for C2.
 ### Publishing and maintaining the offline copy
 
 Before deploying any change to a precached portfolio file, change the version in
-`CACHE_NAME` in `site/sw.js` (for example, `c2-v1` to `c2-v2`). Add new required
+`CACHE_NAME` in `site/sw.js` (for example, `c3-v1` to `c3-v2`). Add new required
 assets to `FILES`. A version bump is necessary because pages are served from the
 saved snapshot. Registering uses `updateViaCache: "none"` to check the worker
 without relying on the HTTP cache.

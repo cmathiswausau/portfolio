@@ -14,6 +14,7 @@
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
     <script type="module" src="pwa.js"></script>
+    <script type="module" src="portfolio-share.js"></script>
 </head>
 
 <body id="top">
@@ -21,6 +22,8 @@
         <section class="pwa-tools" aria-label="Portfolio app">
             <p id="pwaStatus" role="status">Offline saving starts when JavaScript is enabled.</p>
             <button id="installPortfolio" type="button" hidden>Install portfolio</button>
+            <button id="sharePortfolio" type="button">Share portfolio</button>
+            <p id="shareStatus" role="status" aria-live="polite"></p>
             <details>
                 <summary>Install and offline help</summary>
                 <p>Visit once while connected and wait for “Portfolio saved for offline viewing.” Then Home, Projects, both resumes, and Contact are available offline.</p>
