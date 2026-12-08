@@ -11,6 +11,8 @@ With Python installed, start a local web server with
 Open `http://127.0.0.1:8000/`. Use localhost or HTTPS for geolocation and token
 generation. Opening pages directly from disk prevents the same-origin JSON fetch.
 
+The README is also available on the [hosted documentation page](https://cmathiswebsite.z14.web.core.windows.net/readme.html).
+
 ## Sprint C3: Progressive Web App
 
 The portfolio can be installed as an app and viewed offline after one successful
@@ -108,7 +110,18 @@ the public root URL, successful handoff, cancellation, clipboard fallback, and
 selectable-link fallback. They did not send anything to a share target.
 ESLint and HTMLHint passed. The prior C2 results below are historical.
 
-Physical-device check reported by the user on December 7, 2026: Samsung Galaxy S25 Ultra using Chrome. The user confirmed that Share portfolio opened sharing options with the portfolio link and reported that the other phone checklist items worked as well. This is user-reported verification; the agent did not observe the phone. Chrome and Android version numbers and measured phone performance were not supplied. iOS/Safari and Firefox remain untested in this C3 run.
+#### Physical phone test — December 7, 2026
+
+- Device and browser: Samsung Galaxy S25 Ultra using Chrome.
+- Offline access: reported working after following the phone checklist.
+- Installation: reported working as part of the phone checklist.
+- Location: reported working as part of the phone checklist.
+- Sharing: confirmed that Share portfolio opens sharing options with the portfolio link.
+- Performance: no separate speed or responsiveness observation was supplied; no phone timings were measured.
+
+These are the user's reported results; the agent did not observe the phone.
+Chrome and Android version numbers were not supplied. iOS/Safari and Firefox
+remain untested in this C3 run.
 
 ### Testing completed November 26, 2026
 

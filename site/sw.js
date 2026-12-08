@@ -1,10 +1,10 @@
 /* global self, caches, Request, Response, AbortController, setTimeout, clearTimeout */
 // Change this version whenever any precached portfolio file changes.
 const CACHE_PREFIX = "chris-mathis-portfolio-";
-const CACHE_NAME = CACHE_PREFIX + "c3-v1";
+const CACHE_NAME = CACHE_PREFIX + "c3-v2";
 const FILES = [
     "./", "index.html", "projects.html", "resume-network.html",
-    "resume-software.html", "contact.html", "offline.html",
+    "resume-software.html", "contact.html", "offline.html", "readme.html", "README.md",
     "normalize.css", "main.css", "script.js", "ux.js", "pwa.js",
     "contact-form.js", "contact-location.js", "portfolio-security.js",
     "portfolio-share.js", "project-cache.js", "project-gallery.js", "project-request.js", "projects.json",
