@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sprint C3 Lab 1 | Fetch API</title>
+    <style>
+        /* Keep the page readable on phones and larger screens without extra libraries. */
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #edf2f7; color: #18283b; font: 1rem/1.6 Arial, sans-serif; }
+        main { max-width: 850px; margin: auto; padding: 3rem 1.25rem; }
+        h1 { line-height: 1.2; margin: .5rem 0 1rem; }
+        .label { color: #345578; font-weight: bold; }
+        a { color: #164e87; }
+        button { background: #164e87; color: white; border: 0; border-radius: .4rem; padding: .8rem 1.2rem; font: inherit; cursor: pointer; }
+        button:disabled { opacity: .65; cursor: wait; }
+        button:focus-visible, a:focus-visible { outline: 3px solid #ba6100; outline-offset: 4px; }
+        #status { min-height: 1.6rem; }
+        #status.error { color: #a01818; font-weight: bold; }
+        #data-container { display: grid; gap: 1rem; margin-top: 1.5rem; }
+        article { background: white; padding: 1.5rem; border-radius: .6rem; border: 1px solid #cbd6e2; }
+        article h2 { font-size: 1.2rem; margin: .3rem 0 .75rem; }
+        article p { margin: .5rem 0 0; white-space: pre-line; }
+        .post-id { color: #45617e; font-size: .9rem; }
+        footer { margin-top: 2rem; }
+    </style>
+</head>
+<body>
+    <main>
+        <header>
+            <span class="label">Sprint C3 Lab 1</span>
+            <h1>Fetch API: Sample Posts</h1>
+            <p>This page loads five sample posts from the public
+                <a href="https://jsonplaceholder.typicode.com/">JSONPlaceholder API</a>.
+                The titles and messages are sample data.</p>
+        </header>
+
+        <!-- The button lets the visitor reload the data or retry after a failure. -->
+        <button id="load-button" type="button">Reload posts</button>
+        <p id="status" role="status" aria-live="polite"></p>
+
+        <!-- Step 1: This div holds the formatted data after the request finishes. -->
+        <div id="data-container" aria-busy="false"></div>
+        <noscript><p>Please enable JavaScript to load the posts.</p></noscript>
+        <footer><a href="/">Back to my portfolio</a></footer>
+    </main>
+
+    <script>
+        // Save the elements once so they can be updated during each request.
+        const dataContainer = document.getElementById("data-container");
+        const statusMessage = document.getElementById("status");
+        const loadButton = document.getElementById("load-button");
+        // This free public endpoint does not require an account or an API key.
+        const apiUrl = "https://jsonplaceholder.typicode.com/posts?_limit=5";
+
+        /**
+         * Fetch sample posts, parse the JSON, and show either cards or an error.
+         * @returns {Promise<void>} Resolves when the request and display updates finish.
+         */
+        async function loadPosts() {
+            // Clear old results and prevent duplicate requests while loading.
+            dataContainer.replaceChildren();
+            dataContainer.setAttribute("aria-busy", "true");
+            statusMessage.className = "";
+            statusMessage.textContent = "Loading posts...";
+            loadButton.disabled = true;
+
+            try {
+                // Step 2: Fetch JSON. A timeout prevents waiting forever on a stalled request.
+                const response = await fetch(apiUrl, { signal: AbortSignal.timeout(10000) });
+
+                // Fetch only rejects network failures, so check HTTP errors separately.
+                if (!response.ok) {
+                    throw new Error(`The server returned HTTP ${response.status}.`);
+                }
+
+                // Step 3: Parse the response body into JavaScript objects.
+                // Invalid JSON also throws an error and is handled by catch below.
+                const posts = await response.json();
+
+                // Check the expected fields before trying to display unexpected data.
+                if (!Array.isArray(posts) || posts.length === 0 || !posts.every(post =>
+                    post && Number.isInteger(post.id) &&
+                    typeof post.title === "string" && typeof post.body === "string")) {
+                    throw new Error("The API did not return the expected posts.");
+                }
+
+                // Format each post as a card inside the required div.
+                for (const post of posts) {
+                    const card = document.createElement("article");
+                    const postId = document.createElement("span");
+                    const title = document.createElement("h2");
+                    const body = document.createElement("p");
+
+                    // textContent displays API values as text instead of executing HTML.
+                    postId.className = "post-id";
+                    postId.textContent = `Post ${post.id}`;
+                    title.textContent = post.title;
+                    body.textContent = post.body;
+                    card.append(postId, title, body);
+                    dataContainer.append(card);
+                }
+
+                statusMessage.textContent = `Loaded ${posts.length} posts.`;
+                loadButton.textContent = "Reload posts";
+            } catch (error) {
+                // Step 4: Give a useful message for network, HTTP, JSON, or data errors.
+                dataContainer.replaceChildren();
+                statusMessage.className = "error";
+                statusMessage.textContent = "Unable to load posts. Check your connection and select Try again.";
+                loadButton.textContent = "Try again";
+                // Keep technical details in the console for troubleshooting.
+                console.error("Unable to fetch posts:", error);
+            } finally {
+                // Restore the controls after either success or failure so retries work.
+                dataContainer.setAttribute("aria-busy", "false");
+                loadButton.disabled = false;
+            }
+        }
+
+        // The script is below the HTML, so the elements exist before the first request.
+        loadButton.addEventListener("click", loadPosts);
+        loadPosts();
+    </script>
+</body>
+</html>
