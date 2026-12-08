@@ -108,9 +108,7 @@ the public root URL, successful handoff, cancellation, clipboard fallback, and
 selectable-link fallback. They did not send anything to a share target.
 ESLint and HTMLHint passed. The prior C2 results below are historical.
 
-Physical-phone installation, offline behavior, geolocation, native sharing,
-and perceived performance are pending the user's phone check. Android/iOS
-hardware, Safari, and Firefox have not been tested in this C3 run.
+Physical-device check reported by the user on December 7, 2026: Samsung Galaxy S25 Ultra using Chrome. The user confirmed that Share portfolio opened sharing options with the portfolio link and reported that the other phone checklist items worked as well. This is user-reported verification; the agent did not observe the phone. Chrome and Android version numbers and measured phone performance were not supplied. iOS/Safari and Firefox remain untested in this C3 run.
 
 ### Testing completed November 26, 2026
 
